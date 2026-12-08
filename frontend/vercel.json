@@ -83,6 +83,41 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "applepai-admin.vercel.app"
+        }
+      ],
+      "destination": "/admin",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "applepai-manager.vercel.app"
+        }
+      ],
+      "destination": "/manager",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "applepai-staff.vercel.app"
+        }
+      ],
+      "destination": "/staff",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/install(.*)", "destination": "/index-pwa-public.html" },
     {
