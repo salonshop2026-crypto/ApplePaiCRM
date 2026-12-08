@@ -1,0 +1,28 @@
+# Dependencies
+node_modules
+bun.lockb
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local build artifacts
+dist
+.output
+.release-check
+.release-final-check
+
+# Temporary and scratch files
+scratch
+*.log
+*.tsbuildinfo
+vite.config.ts.timestamp-*
+
+# Git
+.git
+.github
+
+# Obsolete server prototype
+server.ts
+src/pages/api

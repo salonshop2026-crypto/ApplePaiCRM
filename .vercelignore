@@ -1,0 +1,38 @@
+# Dependencies
+node_modules
+frontend/node_modules
+bun.lockb
+frontend/bun.lockb
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+
+# Local build artifacts
+dist
+frontend/dist
+.release-check
+.release-final-check
+frontend/.release-check
+frontend/.release-final-check
+backend/target
+
+# Temporary and scratch files
+scratch
+frontend/scratch
+*.log
+*.tsbuildinfo
+*.timestamp-*
+
+# Git
+.git
+.github
+
+# Backend Maven/Java (not deployed to Vercel)
+backend

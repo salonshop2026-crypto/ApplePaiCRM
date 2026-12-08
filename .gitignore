@@ -1,0 +1,48 @@
+# Local secrets
+.env
+.env.*
+!.env.backend.example
+!.env.vercel.example
+!frontend/.env.vercel.example
+
+# Local Cloudinary migration artifacts
+image_migration_backup/
+step3_safety_backups/
+.step3_classes/
+cloudinary_migration_mapping.json
+discovered_image_references.json
+image_audit_manifest.json
+rollback_database_images.sql
+update_database_images_cloudinary.sql
+scripts/migrate_all_images_to_cloudinary.cjs
+scripts/apply_cloudinary_urls.cjs
+
+# Superseded/duplicate local SQL drafts (canonical secure files live in frontend/)
+/frontend/supabase_consolidated_migration.sql
+/frontend/supabase_consolidated_migration_FINAL.sql
+/frontend/supabase_demo_seed.sql
+/frontend/supabase_demo_seed_FINAL.sql
+/frontend/supabase_remove_superadmin_and_convert_admin.sql
+/supabase_consolidated_migration_FINAL.sql
+/supabase_consolidated_migration_SECURE.sql
+/supabase_demo_seed_FINAL.sql
+/supabase_demo_seed_SECURE.sql
+
+# Generated local release verification outputs
+/frontend/.release-check/
+/frontend/.phase5-*.json
+
+/frontend/.release-final-check/
+
+# Generated frontend build metadata
+*.tsbuildinfo
+/frontend/vite.config.*.timestamp-*.mjs
+
+# Inherited G-Spirit data snapshots and local setup records
+/supabase/migrations/20261027_real_gspirit_branches_and_staff.sql
+/supabase/migrations/20261123_step3_gspirit_data_seed.sql
+/scripts/demo_appointments_20261027.sql
+/supabase_remove_superadmin_and_convert_admin.sql
+/frontend/supabase_schema.sql
+/SUPABASE_SETUP_AND_VERIFICATION.md
+/frontend/SUPABASE_SETUP_AND_VERIFICATION.md

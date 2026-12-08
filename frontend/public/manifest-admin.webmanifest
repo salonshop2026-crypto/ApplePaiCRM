@@ -1,0 +1,32 @@
+{
+  "id": "/saloniq-admin-pwa",
+  "name": "ApplePai Admin",
+  "short_name": "Admin",
+  "description": "Salon management for appointments, customers, staff, inventory and multi-shop operations.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#071827",
+  "theme_color": "#071827",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/pwa-admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-admin-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-admin-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

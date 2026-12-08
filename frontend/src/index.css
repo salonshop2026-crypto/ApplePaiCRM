@@ -1,0 +1,799 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Yepsta-inspired palette: clean slate surfaces with violet/fuchsia actions */
+
+@layer base {
+  :root {
+    color-scheme: light;
+    supported-color-schemes: light;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 266 74% 53%;
+    --primary-glow: 322 84% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 252 100% 98%;
+    --secondary-foreground: 266 74% 43%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 252 95% 96%;
+    --accent-foreground: 266 74% 43%;
+
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 266 74% 53%;
+
+    --radius: 0.75rem;
+
+    --brand: oklch(0.56 0.22 15);
+    --brand-foreground: oklch(0.99 0 0);
+    --brand-soft: oklch(0.975 0.015 15);
+    --maroon: oklch(0.25 0.06 20);
+    --maroon-foreground: oklch(0.99 0 0);
+    --success: oklch(0.48 0.13 150);
+    --success-soft: oklch(0.96 0.04 150);
+    --star: oklch(0.78 0.16 75);
+
+    --gradient-primary: linear-gradient(90deg, hsl(266 74% 53%) 0%, hsl(322 84% 60%) 100%);
+    --gradient-secondary: hsl(var(--secondary));
+    --gradient-hero: hsl(var(--background));
+    --gradient-card: hsl(var(--card));
+
+    --shadow-soft: 0 1px 3px 0 rgb(15 23 42 / 0.08);
+    --shadow-glow: 0 10px 24px -8px rgb(123 45 224 / 0.24);
+    --shadow-card: 0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.06);
+
+    --transition-smooth: cubic-bezier(0.23, 1, 0.32, 1);
+    --transition-spring: cubic-bezier(0.23, 1, 0.32, 1);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 266 74% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 252 95% 96%;
+    --sidebar-accent-foreground: 266 74% 43%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 266 74% 53%;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 24 10% 6%;
+    --foreground: 40 20% 94%;
+
+    --card: 24 9% 9%;
+    --card-foreground: 40 20% 94%;
+
+    --popover: 24 9% 8%;
+    --popover-foreground: 40 20% 94%;
+
+    --primary: 266 82% 65%;
+    --primary-glow: 322 84% 64%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 24 8% 16%;
+    --secondary-foreground: 40 20% 94%;
+
+    --muted: 24 8% 16%;
+    --muted-foreground: 32 10% 68%;
+
+    --accent: 30 10% 16%;
+    --accent-foreground: 40 28% 88%;
+
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 24 8% 18%;
+    --input: 24 8% 18%;
+    --ring: 266 82% 65%;
+
+    --gradient-card: linear-gradient(180deg, hsl(24 9% 11%) 0%, hsl(24 9% 8%) 100%);
+    --shadow-soft: 0 4px 20px -2px hsl(0 0% 0% / 0.4);
+    --shadow-glow: 0 8px 24px -8px hsl(38 42% 62% / 0.18);
+    --shadow-card: 0 8px 32px -8px hsl(0 0% 0% / 0.45);
+
+    --sidebar-background: 24 10% 7%;
+    --sidebar-foreground: 40 16% 92%;
+    --sidebar-primary: 266 82% 65%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 24 8% 14%;
+    --sidebar-accent-foreground: 40 16% 92%;
+    --sidebar-border: 24 8% 16%;
+    --sidebar-ring: 266 82% 65%;
+  }
+
+  /* Dribbble HR Management Theme Overrides (Electric Indigo & Modern Slate SaaS) */
+  [data-admin-theme="hr-management"] {
+    --primary: 238 84% 60%;
+    --primary-glow: 270 90% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 238 100% 97%;
+    --secondary-foreground: 238 75% 42%;
+
+    --accent: 238 92% 96%;
+    --accent-foreground: 238 75% 42%;
+
+    --ring: 238 84% 60%;
+    --radius: 1rem;
+
+    --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #4f46e5 100%);
+    --shadow-soft: 0 4px 16px -2px rgba(99, 102, 241, 0.12);
+    --shadow-glow: 0 12px 28px -6px rgba(99, 102, 241, 0.35);
+    --shadow-card: 0 4px 20px -4px rgba(99, 102, 241, 0.1), 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+
+    --sidebar-background: 224 47% 10%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 238 84% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 224 40% 18%;
+    --sidebar-accent-foreground: 238 84% 75%;
+    --sidebar-border: 224 35% 18%;
+    --sidebar-ring: 238 84% 60%;
+  }
+
+  [data-admin-theme="hr-management"].dark,
+  .dark[data-admin-theme="hr-management"] {
+    --background: 224 40% 8%;
+    --foreground: 210 40% 98%;
+
+    --card: 224 35% 11%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 224 35% 10%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 238 84% 67%;
+    --primary-glow: 270 90% 70%;
+
+    --secondary: 224 30% 16%;
+    --secondary-foreground: 238 84% 85%;
+
+    --muted: 224 30% 16%;
+    --muted-foreground: 215 20% 68%;
+
+    --accent: 224 30% 18%;
+    --accent-foreground: 238 84% 85%;
+
+    --border: 224 30% 20%;
+    --input: 224 30% 20%;
+    --ring: 238 84% 67%;
+
+    --gradient-card: linear-gradient(180deg, hsl(224 35% 13%) 0%, hsl(224 35% 10%) 100%);
+    --shadow-soft: 0 8px 30px -4px rgba(0, 0, 0, 0.5);
+    --shadow-glow: 0 10px 30px -6px rgba(99, 102, 241, 0.25);
+    --shadow-card: 0 10px 32px -8px rgba(0, 0, 0, 0.5);
+
+    --sidebar-background: 224 47% 8%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 238 84% 67%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 224 40% 16%;
+    --sidebar-accent-foreground: 238 84% 85%;
+    --sidebar-border: 224 35% 16%;
+    --sidebar-ring: 238 84% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: "Google Sans", "Product Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Google Sans", "Product Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+
+  .public-theme-root,
+  .public-theme-root * {
+    color-scheme: light !important;
+  }
+
+  .font-serif {
+    font-family: "Google Sans", "Product Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+}
+
+/* Public portal skin: visual-only remapping of the existing dark utility palette. */
+@layer utilities {
+  .yepsta-theme {
+    color: hsl(222 47% 11%);
+    background-color: hsl(210 40% 98%);
+    background-image:
+      radial-gradient(circle at 8% 5%, rgb(233 213 255 / 0.65), transparent 32%),
+      radial-gradient(circle at 92% 4%, rgb(207 250 254 / 0.7), transparent 30%);
+  }
+
+  .yepsta-theme .bg-stone-950,
+  .yepsta-theme .bg-stone-950\/60,
+  .yepsta-theme .bg-stone-950\/80,
+  .yepsta-theme .bg-stone-950\/70 {
+    background-color: hsl(210 40% 98%);
+  }
+
+  .yepsta-theme .bg-stone-900,
+  .yepsta-theme .bg-stone-900\/80,
+  .yepsta-theme .bg-stone-900\/90,
+  .yepsta-theme .bg-stone-900\/95 {
+    background-color: rgb(255 255 255 / 0.94);
+  }
+
+  .yepsta-theme .bg-stone-800,
+  .yepsta-theme .bg-stone-800\/80 {
+    background-color: hsl(210 40% 96%);
+  }
+
+  .yepsta-theme .border-stone-800,
+  .yepsta-theme .border-stone-800\/80,
+  .yepsta-theme .border-stone-700,
+  .yepsta-theme .border-stone-700\/50 {
+    border-color: hsl(214 32% 91%);
+  }
+
+  .yepsta-theme .text-white,
+  .yepsta-theme .text-stone-100,
+  .yepsta-theme .text-stone-200 {
+    color: hsl(222 47% 11%);
+  }
+
+  .yepsta-theme .text-stone-300 {
+    color: hsl(215 25% 27%);
+  }
+
+  .yepsta-theme .text-stone-400 {
+    color: hsl(215 16% 47%);
+  }
+
+  .yepsta-theme .text-stone-500,
+  .yepsta-theme .text-stone-600 {
+    color: hsl(215 14% 34%);
+  }
+
+  .yepsta-theme .text-violet-300,
+  .yepsta-theme .text-violet-400 {
+    color: rgb(123 45 224);
+  }
+
+  .yepsta-theme .bg-violet-600,
+  .yepsta-theme .bg-violet-500 {
+    color: white;
+    background-color: rgb(123 45 224);
+  }
+
+  .yepsta-theme header .border-violet-500\/40 {
+    color: rgb(123 45 224);
+    background-color: white;
+    border-color: hsl(214 32% 91%);
+  }
+
+  .yepsta-theme .bg-emerald-600.text-white,
+  .yepsta-theme .bg-blue-600.text-white,
+  .yepsta-theme .bg-rose-600.text-white {
+    color: white;
+  }
+
+  .yepsta-theme .bg-gradient-to-r.from-stone-100,
+  .yepsta-theme .bg-gradient-to-tr.from-stone-200 {
+    color: white;
+    background-image: linear-gradient(90deg, rgb(123 45 224), oklch(66.7% 0.295 322.15));
+  }
+
+  .yepsta-theme .text-neutral-950 {
+    color: white;
+  }
+
+  .yepsta-theme .shadow-purple-950\/30,
+  .yepsta-theme .shadow-purple-950\/40,
+  .yepsta-theme .shadow-violet-500\/30,
+  .yepsta-theme .shadow-violet-600\/25,
+  .yepsta-theme .shadow-violet-600\/30 {
+    --tw-shadow-color: rgb(123 45 224 / 0.2);
+  }
+
+  .yepsta-theme input,
+  .yepsta-theme textarea,
+  .yepsta-theme button,
+  .yepsta-theme [role="dialog"] {
+    font-family: inherit;
+  }
+
+  /* HR Management Theme Utility Overrides (100% Dribbble HR Management Visual Clone) */
+  .admin-theme-hr,
+  [data-admin-theme="hr-management"] {
+    --primary: 238 84% 60% !important;
+    --primary-glow: 270 90% 65% !important;
+    --ring: 238 84% 60% !important;
+    --radius: 1.25rem !important;
+    --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #4f46e5 100%) !important;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  }
+
+  .admin-theme-hr *,
+  [data-admin-theme="hr-management"] * {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  }
+
+  /* --- AMBIENT CANVAS BACKGROUND (DRIBBBLE GLOW) --- */
+  .admin-theme-hr {
+    background-image: 
+      radial-gradient(circle at 12% 15%, rgba(99, 102, 241, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 88% 10%, rgba(168, 85, 247, 0.14) 0%, transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.08) 0%, transparent 50%) !important;
+  }
+
+  /* --- DRIBBBLE GLASSMORPHISM & 20PX ROUNDED CARDS --- */
+  .admin-theme-hr .bg-card,
+  .admin-theme-hr .bg-card\/50,
+  .admin-theme-hr .bg-card\/60,
+  .admin-theme-hr .bg-gradient-card,
+  .admin-theme-hr [class*="Card"] {
+    border-radius: 1.25rem !important; /* 20px rounded card corners */
+    backdrop-filter: blur(16px) !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.32, 1), box-shadow 0.25s ease, border-color 0.25s ease !important;
+  }
+
+  .admin-theme-hr .bg-card:hover,
+  .admin-theme-hr .bg-card\/50:hover,
+  .admin-theme-hr .bg-gradient-card:hover {
+    transform: translateY(-3px) !important;
+  }
+
+  /* --- LIGHT MODE HR THEME SURFACES --- */
+  html:not(.dark) .admin-theme-hr,
+  html:not(.dark)[data-admin-theme="hr-management"] {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  html:not(.dark) .admin-theme-hr .bg-background {
+    background-color: #f1f5f9 !important;
+  }
+
+  html:not(.dark) .admin-theme-hr .bg-card,
+  html:not(.dark) .admin-theme-hr .bg-card\/50,
+  html:not(.dark) .admin-theme-hr .bg-card\/60,
+  html:not(.dark) .admin-theme-hr .bg-gradient-card {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    background-image: none !important;
+    border: 1px solid rgba(203, 213, 225, 0.9) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.1), 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  html:not(.dark) .admin-theme-hr .bg-card:hover {
+    box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.18), 0 6px 16px rgba(15, 23, 42, 0.06) !important;
+    border-color: rgba(99, 102, 241, 0.4) !important;
+  }
+
+  html:not(.dark) .admin-theme-hr header {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.8) !important;
+  }
+
+  /* --- DARK MODE HR THEME SURFACES --- */
+  .admin-theme-hr.dark,
+  .dark .admin-theme-hr,
+  [data-admin-theme="hr-management"].dark,
+  .dark[data-admin-theme="hr-management"] {
+    --background: 224 40% 8% !important;
+    --card: 224 35% 11% !important;
+    --card-foreground: 210 40% 98% !important;
+    --border: 224 30% 20% !important;
+    --muted: 224 30% 16% !important;
+    --accent: 224 30% 18% !important;
+    background-color: #0c0f1d !important;
+    color: #f8fafc !important;
+  }
+
+  .dark .admin-theme-hr .bg-background,
+  .dark[data-admin-theme="hr-management"] .bg-background {
+    background-color: #0c0f1d !important;
+  }
+
+  .dark .admin-theme-hr .bg-card,
+  .dark .admin-theme-hr .bg-card\/50,
+  .dark .admin-theme-hr .bg-card\/60,
+  .dark .admin-theme-hr .bg-gradient-card {
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    background-image: linear-gradient(180deg, rgba(30, 27, 75, 0.5) 0%, rgba(15, 23, 42, 0.9) 100%) !important;
+    border: 1px solid rgba(99, 102, 241, 0.25) !important;
+    border-top: 1px solid rgba(165, 180, 252, 0.25) !important;
+    box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.6), 0 0 25px -4px rgba(99, 102, 241, 0.2) !important;
+  }
+
+  .dark .admin-theme-hr .bg-card:hover {
+    box-shadow: 0 25px 55px -10px rgba(0, 0, 0, 0.7), 0 0 35px -2px rgba(99, 102, 241, 0.35) !important;
+    border-color: rgba(99, 102, 241, 0.5) !important;
+  }
+
+  .dark .admin-theme-hr header {
+    background-color: rgba(12, 15, 29, 0.88) !important;
+    backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid rgba(99, 102, 241, 0.2) !important;
+  }
+
+  /* --- DRIBBBLE GLASSMORPHISM SIDEBAR --- */
+  .admin-theme-hr aside {
+    background-color: rgba(12, 15, 29, 0.96) !important;
+    backdrop-filter: blur(20px) !important;
+    border-right: 1px solid rgba(99, 102, 241, 0.2) !important;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .admin-theme-hr aside .bg-\[\#111827\] {
+    background-color: rgba(12, 15, 29, 0.96) !important;
+  }
+
+  /* Brand Logo & Header in Sidebar */
+  .admin-theme-hr aside .bg-gradient-to-tr.from-amber-600 {
+    background-image: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%) !important;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45) !important;
+    border-radius: 1rem !important;
+  }
+
+  .admin-theme-hr aside .bg-gradient-to-r.from-amber-200 {
+    background-image: linear-gradient(90deg, #c084fc 0%, #818cf8 50%, #38bdf8 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+  }
+
+  .admin-theme-hr aside .text-amber-400\/70 {
+    color: rgba(192, 132, 252, 0.85) !important;
+  }
+
+  /* Sidebar Navigation Links */
+  .admin-theme-hr aside nav a {
+    border-radius: 1rem !important; /* 16px floating pills */
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.32, 1) !important;
+  }
+
+  /* Sidebar Active Floating Pill */
+  .admin-theme-hr aside nav a.from-amber-500 {
+    background-image: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #4f46e5 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.5) !important;
+    border-radius: 1rem !important;
+  }
+
+  .admin-theme-hr aside nav a.from-amber-500 svg {
+    color: #ffffff !important;
+  }
+
+  .admin-theme-hr aside nav a:not(.from-amber-500):hover {
+    background-color: rgba(99, 102, 241, 0.14) !important;
+    color: #a5b4fc !important;
+  }
+
+  .admin-theme-hr aside nav a:not(.from-amber-500) svg {
+    color: #818cf8 !important;
+  }
+
+  /* Sidebar Footer Outlet Badge */
+  .admin-theme-hr aside .bg-gray-950\/60 {
+    background-color: #070914 !important;
+    border-top: 1px solid rgba(99, 102, 241, 0.15) !important;
+  }
+
+  .admin-theme-hr aside .bg-gray-900\/90 {
+    background-color: rgba(30, 27, 75, 0.7) !important;
+    border: 1px solid rgba(99, 102, 241, 0.35) !important;
+    border-radius: 0.875rem !important;
+  }
+
+  .admin-theme-hr aside .text-amber-400,
+  .admin-theme-hr aside .text-amber-400\/80 {
+    color: #a5b4fc !important;
+  }
+
+  /* --- HARDCODED AMBER -> ELECTRIC INDIGO / VIOLET REMAPPING --- */
+  .admin-theme-hr .bg-amber-500,
+  .admin-theme-hr .bg-amber-600 {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35) !important;
+    border-radius: 1rem !important;
+  }
+
+  .admin-theme-hr .bg-amber-500\/10,
+  .admin-theme-hr .bg-amber-500\/20,
+  .admin-theme-hr .bg-amber-50,
+  .admin-theme-hr .bg-amber-950\/30,
+  .admin-theme-hr .bg-amber-950\/40,
+  .admin-theme-hr .bg-amber-950\/20 {
+    background-color: rgba(99, 102, 241, 0.15) !important;
+    border-radius: 0.875rem !important;
+  }
+
+  .admin-theme-hr .hover\:bg-amber-600:hover {
+    background-color: #4f46e5 !important;
+  }
+
+  .admin-theme-hr .text-amber-500,
+  .admin-theme-hr .text-amber-600,
+  .admin-theme-hr .text-amber-400,
+  .admin-theme-hr .text-amber-300,
+  .admin-theme-hr .text-amber-700 {
+    color: #818cf8 !important;
+  }
+
+  .admin-theme-hr .border-amber-500,
+  .admin-theme-hr .border-amber-400,
+  .admin-theme-hr .border-amber-500\/40,
+  .admin-theme-hr .border-amber-500\/20,
+  .admin-theme-hr .border-amber-500\/30,
+  .admin-theme-hr .border-amber-500\/60,
+  .admin-theme-hr .border-amber-500\/50,
+  .admin-theme-hr .border-amber-500\/80 {
+    border-color: rgba(99, 102, 241, 0.45) !important;
+  }
+
+  .admin-theme-hr .shadow-amber-500\/20 {
+    --tw-shadow-color: rgba(99, 102, 241, 0.35) !important;
+  }
+
+  .admin-theme-hr .ring-amber-500\/50,
+  .admin-theme-hr .ring-amber-500 {
+    --tw-ring-color: rgba(99, 102, 241, 0.6) !important;
+  }
+
+  .admin-theme-hr .from-amber-500 {
+    --tw-gradient-from: #6366f1 var(--tw-gradient-from-position) !important;
+    --tw-gradient-to: rgb(99 102 241 / 0) var(--tw-gradient-to-position) !important;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-from), var(--tw-gradient-to)) !important;
+  }
+
+  .admin-theme-hr .to-amber-600 {
+    --tw-gradient-to: #4f46e5 var(--tw-gradient-to-position) !important;
+  }
+
+  .admin-theme-hr .bg-gradient-primary {
+    background-image: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #4f46e5 100%) !important;
+  }
+}
+
+/* Lovable Styles & Glow Neumorphic & Card Elevation Utilities */
+.neu {
+  background-color: #ffffff;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+.dark .neu {
+  background-color: rgba(24, 24, 28, 0.95);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.neu-press {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.32, 1);
+}
+.neu-press:active {
+  transform: scale(0.98);
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+}
+.neu-inset {
+  background-color: rgba(241, 245, 249, 0.7);
+  box-shadow: inset 0 2px 5px 0 rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+.dark .neu-inset {
+  background-color: rgba(15, 15, 18, 0.7);
+  box-shadow: inset 0 2px 5px 0 rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.neu-sm {
+  background-color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+.dark .neu-sm {
+  background-color: rgba(30, 30, 35, 0.9);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.grad-styles {
+  background: linear-gradient(135deg, #f43f5e 0%, #ec4899 40%, #8b5cf6 100%);
+}
+
+/* Hide scrollbar utility */
+.scrollbar-none,
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.container-x {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 10px;
+}
+
+@media (min-width: 640px) {
+  .container-x {
+    padding-inline: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-x {
+    padding-inline: 32px;
+  }
+}
+
+.font-instrument {
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+}
+
+/* Glassmorphic Footer Navigation with Luminous Gradient Glow */
+.glass-footer {
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border-top: 1px solid rgba(229, 231, 235, 0.8) !important;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Active Tab Box Selector (Smooth Gradient & Colorful Outer Glow) */
+.tab-box-selector {
+  background: linear-gradient(110deg, #62e3f8 0%, #a2cfff 42%, #e79cf1 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow:
+    -6px 0 18px -2px rgba(56, 218, 245, 0.65),
+    6px 2px 20px -2px rgba(239, 147, 231, 0.75),
+    0 3px 12px rgba(168, 85, 247, 0.32),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Ambient Backlight Behind Active Icon */
+.pink-backlight-icon-active {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(147, 197, 253, 0.2) 60%, transparent 80%);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Inactive Icon Backlight (Hidden) */
+.pink-backlight-icon-subtle {
+  display: none !important;
+}
+
+/* Active Icon (Deep Blue / Indigo Stroke Matching Reference) */
+.pink-glow-icon-active {
+  color: #14257F !important;
+  filter: drop-shadow(0 1px 2px rgba(20, 37, 127, 0.18)) !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* Inactive Icon (Neutral Gray) */
+.pink-glow-icon-subtle {
+  color: #6B7280 !important;
+  filter: none !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* Active Text Label (Deep Blue / Indigo Bold) */
+.pink-glow-text-active {
+  color: #14257F !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+  letter-spacing: -0.01em;
+  position: relative;
+  z-index: 1;
+}
+
+/* Inactive Text Label (Neutral Gray) */
+.pink-glow-text-subtle {
+  color: #6B7280 !important;
+  font-weight: 500 !important;
+  text-shadow: none !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* Reels Feed Scrollbar Utility */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Payments Tally adapts to the space left beside the dashboard sidebar. */
+.admin-content-container {
+  container-name: admin-content;
+  container-type: inline-size;
+}
+
+@media (min-width: 768px) {
+  @container admin-content (min-width: 901px) {
+    .payments-tally-anchor {
+      height: calc(100dvh - var(--app-header-height, 3.75rem) + var(--tally-scroll-travel, 0px));
+    }
+
+    .payments-tally-dock {
+      position: sticky;
+      top: var(--app-header-height, 3.75rem);
+      height: calc(100dvh - var(--app-header-height, 3.75rem));
+      z-index: 10;
+    }
+  }
+}
+
+@container admin-content (max-width: 760px) {
+  .payments-tally-desktop-staff {
+    display: none !important;
+  }
+
+  .payments-tally-compact-staff {
+    display: block !important;
+  }
+}
+
+@container admin-content (max-width: 900px) {
+  .payments-tally-anchor {
+    height: auto !important;
+  }
+
+  .payments-tally-dock,
+  .payments-tally-card {
+    height: auto !important;
+  }
+
+  .payments-tally-content {
+    min-height: 0 !important;
+    flex: none !important;
+  }
+
+  .payments-tally-scroller {
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+}
+
+@container admin-content (min-width: 761px) and (max-width: 1050px) {
+  .payments-tally-staff-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@container admin-content (min-width: 1051px) and (max-width: 1340px) {
+  .payments-tally-staff-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+

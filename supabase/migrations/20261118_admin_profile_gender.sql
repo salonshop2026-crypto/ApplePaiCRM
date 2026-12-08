@@ -1,0 +1,10 @@
+-- Admin details belong to each administrator's profile, not the selected shop.
+alter table public.profiles
+  add column if not exists gender text;
+
+alter table public.profiles
+  drop constraint if exists profiles_gender_check;
+
+alter table public.profiles
+  add constraint profiles_gender_check
+  check (gender is null or gender in ('Male', 'Female', 'Other'));

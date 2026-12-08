@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "typeRoots": ["./node_modules/@types"],
+    "strict": true,
+    "strictNullChecks": true,
+    "noImplicitAny": true,
+    "allowJs": false
+  },
+  "include": ["server-api/**/*.ts", "api/**/*.ts", "../api/**/*.ts"]
+}

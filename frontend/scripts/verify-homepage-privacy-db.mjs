@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+const db=new PGlite();const uid='11111111-1111-4111-8111-111111111111',staff='22222222-2222-4222-8222-222222222222';let count=0;
+await db.exec(`create role anon;create role authenticated;create schema auth;
+create function auth.uid()returns uuid language sql as $$select '${uid}'::uuid$$;
+create function public.get_auth_user_role()returns text language sql as $$select current_setting('app.role')$$;
+create function public.is_admin()returns boolean language sql as $$select public.get_auth_user_role()='ADMIN'$$;
+create function public.current_authorized_shop_id()returns bigint language sql as $$select 1::bigint$$;
+select set_config('app.role','ADMIN',false);
+create table shops(id bigint primary key,is_available boolean);insert into shops values(1,true),(2,false);
+create table staff_members(id uuid primary key,shop_id bigint,name text,role text,photo text,available boolean,specialties text[],rating numeric,next_available text,working_start time,working_end time,profile_user_id uuid,email text,credits numeric,aadhaar_number text);
+insert into staff_members(id,shop_id,name,role,available,email,credits,aadhaar_number)values('${staff}',1,'Real stylist','Stylist',true,'private@example.test',100,'private-identity');
+create table homepage_promotional_banners(id uuid primary key,image_url text not null,title text,display_order integer,is_active boolean,created_at timestamptz default now(),updated_at timestamptz default now());
+create table homepage_salon_spaces(id uuid primary key,image_url text not null,title text,subtitle text,icon_name text,display_order integer,is_active boolean,created_at timestamptz default now(),updated_at timestamptz default now());
+create table hero_banners(id uuid primary key,shop_id bigint,image_url text,title text,display_order integer,is_active boolean,duration_type text,headline text,subtitle text,badge text,cta_text text,cta_url text,mobile_image_url text,updated_at timestamptz default now());
+create publication supabase_realtime;
+create function public.create_public_appointment()returns void language sql security definer as $$select$$;
+create function public.create_public_store_order()returns void language sql security definer as $$select$$;
+create function public.upsert_current_customer_profile()returns void language sql security definer as $$select$$;
+`);
+const tables=['appointments','customers','staff_expenses','tally_items','purchases','inventory_items','inventory_in_use','store_products','store_orders','store_order_items','store_tax_fee_configs','services','staff_attendance','styles_showcase','homepage_director_content','public_notifications'];
+for(const table of tables)await db.exec(`create table ${table}(id uuid primary key);alter table ${table} enable row level security;`);
+for(const table of ['staff_members','hero_banners','homepage_salon_spaces','homepage_promotional_banners'])await db.exec(`alter table ${table} enable row level security;`);
+await db.exec('grant usage on schema public,auth to anon,authenticated;grant select on shops,staff_members to anon,authenticated;create policy old_staff_public on staff_members for select to anon,authenticated using(available);');
+await db.exec(fs.readFileSync(new URL('../../supabase/migrations/20261112_homepage_privacy_realtime.sql',import.meta.url),'utf8'));
+async function reset(kind,items){return (await db.query('select public.reset_homepage_collection($1,$2) as rows',[kind,items])).rows[0].rows;}
+let rows=await reset('promotions',[{title:'Saved',imageUrl:'https://example.test/photo.jpg',isActive:true}]);assert.match(rows[0].id,/^[0-9a-f-]{36}$/);const original=rows[0].id;count++;
+await assert.rejects(()=>reset('promotions',[{title:'Invalid',imageUrl:'https://example.test/x',isActive:'bad'}]),/boolean/);assert.equal((await db.query('select id from homepage_promotional_banners')).rows[0].id,original);count+=2;
+await db.exec("select set_config('app.role','MANAGER',false)");await assert.rejects(()=>reset('promotions',[]),/Administrator/);count++;
+await db.exec("select set_config('app.role','ADMIN',false)");rows=await reset('spaces',[{title:'Lounge',imageUrl:'https://example.test/photo.jpg'}]);assert.equal(rows[0].icon_name,'Scissors');count++;
+await assert.rejects(()=>db.query('select public.reorder_homepage_collection($1,$2)',['spaces',[original]]),/changed/);count++;
+await db.query('select public.reorder_homepage_collection($1,$2)',['spaces',[rows[0].id]]);count++;
+rows=await reset('hero',[{title:'Hero',imageUrl:'https://example.test/photo.jpg'}]);assert.equal(rows[0].shop_id,null);count++;
+await reset('promotions',[]);assert.equal((await db.query('select count(*)::int as n from homepage_promotional_banners')).rows[0].n,0);count++;
+await db.exec("select set_config('app.role','CUSTOMER',false);set role anon;");await assert.rejects(()=>db.query('select email from staff_members'),/permission denied/);count++;
+const directory=(await db.query('select public.get_public_staff_directory(1) as row')).rows[0].row;assert.equal(directory.name,'Real stylist');assert.equal(directory.email,undefined);assert.equal(directory.credits,undefined);assert.equal(directory.aadhaar_number,undefined);count+=4;
+await db.exec('reset role;set role authenticated;');
+assert.equal((await db.query('select id from staff_members')).rows.length,0);count++;
+await db.exec("reset role;select set_config('app.role','MANAGER',false);set role authenticated;");
+assert.equal((await db.query('select id from staff_members')).rows.length,1);count++;
+await db.exec('reset role;');
+for(const table of ['appointments','customers','store_orders','store_order_items']){
+ assert.equal((await db.query('select has_table_privilege($1,$2,$3) as permitted',['anon','public.'+table,'INSERT'])).rows[0].permitted,false);count++;
+}
+await db.exec('reset role;');await db.exec(`update staff_members set available=false where id='${staff}'`);assert.equal((await db.query('select * from public.get_public_staff_directory(1)')).rows.length,0);count++;
+assert.equal((await db.query("select count(*)::int as n from pg_publication_tables where pubname='supabase_realtime'")).rows[0].n,21);count++;
+console.log('Homepage/privacy/realtime SQL checks passed:',count,'(isolated metadata and transactions; not live streaming verification).');await db.close();

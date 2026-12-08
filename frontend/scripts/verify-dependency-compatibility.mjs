@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {createRequire} from 'node:module';
+import {jsPDF} from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import {zodResolver} from '@hookform/resolvers/zod';
+const require=createRequire(import.meta.url),ts=require('typescript'),zod=require('zod');let checks=0;
+function schemas(file,expose){const source=fs.readFileSync(new URL('../src/'+file,import.meta.url),'utf8')+'\nexports.TEST_SCHEMAS='+expose+';';const exports={};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,{exports,require:name=>name==='zod'?zod:new Proxy({},{get:()=>()=>null})});return exports.TEST_SCHEMAS;}
+const password=schemas('components/ChangePassword.tsx','{recoverySchema,inSessionSchema}');const email=schemas('components/ForgotPasswordPage.tsx','schema');
+const valid={newPassword:'SecurePass123',confirmPassword:'SecurePass123'};
+assert.equal(password.recoverySchema.safeParse(valid).success,true);checks++;
+assert.equal(password.recoverySchema.safeParse({...valid,confirmPassword:'different'}).success,false);checks++;
+assert.equal(password.recoverySchema.safeParse({...valid,newPassword:'short'}).success,false);checks++;
+assert.equal(password.inSessionSchema.safeParse({...valid,oldPassword:'current123'}).success,true);checks++;
+assert.equal(password.inSessionSchema.safeParse(valid).success,false);checks++;
+assert.equal(email.parse({email:' owner@example.test '}).email,'owner@example.test');checks++;
+assert.equal(email.safeParse({email:'bad'}).success,false);checks++;
+const resolved=await zodResolver(password.recoverySchema)({...valid,confirmPassword:'wrong'},undefined,{criteriaMode:'all',shouldUseNativeValidation:false,fields:{}});assert.ok(resolved.errors.confirmPassword);checks++;
+const doc=new jsPDF();autoTable(doc,{head:[['Customer','INR']],body:Array.from({length:120},(_,i)=>['Customer '+i,(230.50).toFixed(2)])});
+assert.ok(doc.getNumberOfPages()>1);checks++;const pdf=new Uint8Array(doc.output('arraybuffer'));assert.ok(Buffer.from(pdf).subarray(0,5).toString()==='%PDF-');checks++;
+console.log('Dependency compatibility checks passed:',checks,'(actual password schemas/resolver and multi-page PDF generation).');

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta id="apple-mobile-web-app-title" name="apple-mobile-web-app-title" content="ApplePai" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>ApplePai - Salon Management System</title>
+    <meta name="description" content="Complete salon management system for appointments, customers, staff, and inventory" />
+    <meta name="author" content="ApplePai" />
+
+    <!-- Run before application imports: an old worker can cache an incompatible HMR runtime. -->
+    <script id="development-cache-reset">
+      (function() {
+        if ('%DEV%' !== 'true' || !('serviceWorker' in navigator)) return;
+        var controller = navigator.serviceWorker.controller;
+        var wasControlled = !!controller && new URL(controller.scriptURL).pathname === '/sw.js';
+        navigator.serviceWorker.getRegistrations().then(function(registrations) {
+          return Promise.all(registrations.filter(function(registration) {
+            var worker = registration.active || registration.waiting || registration.installing;
+            return worker && new URL(worker.scriptURL).pathname === '/sw.js';
+          }).map(function(registration) { return registration.unregister(); }));
+        }).then(function() {
+          if (!('caches' in window)) return;
+          return caches.keys().then(function(keys) {
+            return Promise.all(keys.filter(function(key) {
+              return key.startsWith('applepai-shell-');
+            }).map(function(key) { return caches.delete(key); }));
+          });
+        }).then(function() {
+          if (wasControlled) window.location.reload();
+        }).catch(function(error) {
+          console.warn('Could not reset the development offline cache:', error);
+        });
+      })();
+    </script>
+
+    <!-- PWA identity is selected immediately so the browser sees the correct manifest on initial parse -->
+    <script>
+      (function() {
+        var path = window.location.pathname;
+        var pwaKind = 'public';
+        var themeColor = '#FAF8F5';
+
+        if (path === '/manager' || path.startsWith('/manager/')) {
+          pwaKind = 'manager';
+          themeColor = '#1e1b4b';
+        } else if (path === '/staff' || path.startsWith('/staff/') || path === '/staff-dashboard' || path.startsWith('/staff-dashboard/')) {
+          pwaKind = 'staff';
+          themeColor = '#064e3b';
+        } else if (path === '/admin' || path.startsWith('/admin/') ||
+          path === '/admiin' || path.startsWith('/admiin/') ||
+          path === '/login' || path === '/forgot-password' || path === '/change-password' || path === '/reset-password' ||
+          path === '/index' || path.startsWith('/index/') ||
+          path === '/booking' || path === '/inventory' || path === '/purchases' || path === '/store' ||
+          path === '/customers' || path === '/shops' || path.startsWith('/shops/') ||
+          path === '/schedule' || path === '/tally' || path === '/payments-tally' || path.startsWith('/payments-tally/') || path === '/reports' || path === '/expenses' ||
+          path === '/plans' || path === '/settings' || path === '/profile'
+        ) {
+          pwaKind = 'admin';
+          themeColor = '#071827';
+        } else {
+          pwaKind = 'public';
+          themeColor = '#FAF8F5';
+        }
+
+        document.documentElement.dataset.pwaKind = pwaKind;
+
+        // In standalone mode the statically selected document identifies the
+        // installed role without requiring tracking parameters in start_url.
+        try {
+          var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+          if (standalone) sessionStorage.setItem('saloniq_active_pwa_session', pwaKind);
+        } catch (e) {}
+
+        // Enforce light theme color-scheme on root immediately for public app
+        try {
+          var isDarkNav = (pwaKind === 'admin' || pwaKind === 'manager' || pwaKind === 'staff');
+          if (!isDarkNav) {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+            if (localStorage.getItem('theme') === 'dark' || localStorage.getItem('theme') === 'system') {
+              localStorage.setItem('theme', 'light');
+            }
+          }
+        } catch (e) {}
+
+        // Initialize role-keyed install prompt store
+        window.__saloniq_role_prompts = window.__saloniq_role_prompts || {
+          public: null,
+          customer: null,
+          admin: null,
+          manager: null,
+          staff: null
+        };
+
+        // Capture deferred install prompt at earliest lifecycle with strict role association
+        window.addEventListener('beforeinstallprompt', function(e) {
+          e.preventDefault();
+          var currentKind = document.documentElement.dataset.pwaKind || pwaKind || 'public';
+          if (currentKind === 'customer') currentKind = 'public';
+          e.__pwaRole = currentKind;
+          window.__saloniq_role_prompts[currentKind] = e;
+          window.dispatchEvent(new CustomEvent('saloniq:pwa-prompt-ready', { detail: { kind: currentKind } }));
+        });
+
+        // One global appinstalled listener avoids duplicate React hook listeners
+        // and records installation for only the manifest active in this document.
+        window.addEventListener('appinstalled', function() {
+          var installedKind = document.documentElement.dataset.pwaKind || pwaKind || 'public';
+          if (installedKind === 'customer') installedKind = 'public';
+          window.__saloniq_role_prompts[installedKind] = null;
+          try {
+            localStorage.setItem('saloniq_pwa_installed_' + installedKind, JSON.stringify({
+              role: installedKind,
+              installedAt: Date.now()
+            }));
+          } catch (e) {}
+          window.dispatchEvent(new CustomEvent('saloniq:pwa-install-state', { detail: { kind: installedKind } }));
+        });
+
+        // Register service worker immediately in head
+        if ('%PROD%' === 'true' && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.register('/sw.js').catch(function() {});
+        }
+
+        // Synchronize head elements if not already matching pwaKind
+        var manifestEl = document.querySelector('#app-manifest');
+        var faviconEl = document.querySelector('#app-favicon');
+        var appleIconEl = document.querySelector('#apple-touch-icon');
+        var themeColorEl = document.querySelector('#app-theme-color');
+
+        if (manifestEl && manifestEl.getAttribute('href') !== '/manifest-' + pwaKind + '.webmanifest') {
+          manifestEl.setAttribute('href', '/manifest-' + pwaKind + '.webmanifest');
+        }
+        if (faviconEl && faviconEl.getAttribute('href') !== '/pwa-' + pwaKind + '-192.png') {
+          faviconEl.setAttribute('href', '/pwa-' + pwaKind + '-192.png');
+        }
+        if (appleIconEl && appleIconEl.getAttribute('href') !== '/pwa-' + pwaKind + '-180.png') {
+          appleIconEl.setAttribute('href', '/pwa-' + pwaKind + '-180.png');
+        }
+        if (themeColorEl && themeColorEl.getAttribute('content') !== themeColor) {
+          themeColorEl.setAttribute('content', themeColor);
+        }
+      })();
+    </script>
+    <link id="app-favicon" rel="icon" type="image/png" href="/pwa-public-192.png" />
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="/pwa-public-180.png" />
+    <link id="app-manifest" rel="manifest" href="/manifest-public.webmanifest" />
+    <meta id="app-theme-color" name="theme-color" content="#FAF8F5" />
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yoursalonwebsite.com/" />
+    <meta property="og:title" content="ApplePai - Salon Management System" />
+    <meta property="og:description" content="Complete salon management system for appointments, customers, staff, and inventory" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://yoursalonwebsite.com/" />
+    <meta property="twitter:title" content="ApplePai - Salon Management System" />
+    <meta property="twitter:description" content="Complete salon management system for appointments, customers, staff, and inventory" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "id": "/saloniq-manager-pwa",
+  "name": "ApplePai Manager",
+  "short_name": "Manager",
+  "description": "Branch operations, shop staff management, and daily salon bookings.",
+  "start_url": "/manager",
+  "scope": "/manager",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1e1b4b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/pwa-manager-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-manager-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-manager-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

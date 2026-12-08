@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),ts=require('typescript');
+const uuid='11111111-1111-4111-8111-111111111111';
+const isUuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+function provider(file,exportName,user){
+  let value;const writes=[];
+  const React={createContext:()=>({Provider:'provider'}),createElement:(_,props)=>{value=props.value;},useState:initial=>[typeof initial==='function'?initial():initial,()=>{}],useMemo:fn=>fn(),useEffect:()=>{}};
+  const query={update:payload=>{writes.push(payload);return query;},insert:payload=>{writes.push(payload);return query;},eq:()=>query,then:resolve=>Promise.resolve({error:null}).then(resolve)};
+  const mocks={'@/services/realtimeRefresh':{subscribeTableRefresh:()=>()=>{}},react:React,'@/lib/supabase':{isSupabaseConfigured:true,supabase:{from:()=>query}},'@/services/salonDataService':{isUuid,createId:()=>uuid,reportPersistenceError:()=>{}},'@/services/cloudinaryUrl':{requireSalonCloudinaryUrl:()=>{}},'@/contexts/AuthContext-Loginpage':{useAuth:()=>({user})}};
+  const exports={};const source=fs.readFileSync(new URL('../src/contexts/'+file,import.meta.url),'utf8');
+  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText;
+  new Function('exports','require','localStorage',code)(exports,name=>{if(!(name in mocks))throw Error('Unexpected import '+name);return mocks[name];},{getItem:()=>JSON.stringify([{id:'promo-team',isActive:true}])});
+  exports[exportName]({children:null});return{value,writes};
+}
+const home=provider('HomepageContentContext.tsx','HomepageContentProvider');
+assert.equal(home.value.promotionalBanners.length,0);
+assert.equal(home.value.salonSpaces.length,0);
+await assert.rejects(()=>home.value.updatePromotionalBanner('promo-team',{isActive:false}),/preview/);
+await assert.rejects(()=>home.value.deletePromotionalBanner('promo-team'),/saved/);
+await assert.rejects(()=>home.value.reorderPromotionalBanners([{id:'promo-team'}]),/Reload/);
+await assert.rejects(()=>home.value.updateSalonSpace('space-demo',{isActive:false}),/preview/);
+assert.equal(home.writes.length,0);
+const legacy=provider('PublicNotificationsContext.tsx','PublicNotificationsProvider',{adminId:1,userName:'admin'});
+assert.equal(legacy.value.notifications.length,0);
+await legacy.value.markAsRead(uuid);assert.equal(legacy.writes.length,0);
+const verified=provider('PublicNotificationsContext.tsx','PublicNotificationsProvider',{adminId:1,authUserId:uuid});
+await verified.value.markAsRead(uuid);assert.equal(verified.writes[0].user_id,uuid);
+await verified.value.markAsRead('notif-1');assert.equal(verified.writes.length,1);
+console.log('Persisted content ID checks passed: 11; no database requests made.');
