@@ -36,3 +36,6 @@ frontend/scratch
 
 # Backend Maven/Java (not deployed to Vercel)
 backend
+
+# Public ApplePai production build defaults
+!/frontend/.env.production

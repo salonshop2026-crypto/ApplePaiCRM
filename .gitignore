@@ -46,3 +46,6 @@ scripts/apply_cloudinary_urls.cjs
 /frontend/supabase_schema.sql
 /SUPABASE_SETUP_AND_VERIFICATION.md
 /frontend/SUPABASE_SETUP_AND_VERIFICATION.md
+
+# Public ApplePai production build defaults
+!/frontend/.env.production
