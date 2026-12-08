@@ -85,6 +85,17 @@
   ],
   "redirects": [
     {
+      "source": "/:entry(admin|admin/dashboard|admiin|index|login)",
+      "has": [
+        {
+          "type": "host",
+          "value": "apple-pai-crm-zvv8.vercel.app"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
