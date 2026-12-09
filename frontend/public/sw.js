@@ -1,4 +1,4 @@
-const CACHE_NAME = 'applepai-shell-v15';
+const CACHE_NAME = 'applepai-shell-v16';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -45,7 +45,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('applepai-shell-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -54,6 +54,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
   // Security & Stability: Never cache sensitive Supabase Auth/DB or backend API requests
   if (
@@ -97,7 +98,10 @@ self.addEventListener('fetch', (event) => {
           return (await caches.match('/index-admin.html')) || caches.match('/index.html');
         }
         return caches.match('/index.html');
-      })
+      }).catch(() => undefined).then((response) => response || new Response(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ApplePai is offline</title><h1>ApplePai is offline</h1><p>Reconnect to the internet and refresh this page.</p></html>',
+        { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      ))
     );
     return;
   }
@@ -106,20 +110,28 @@ self.addEventListener('fetch', (event) => {
   // Customer, Admin, Manager, and Staff PWAs immediately adopts the correct identity
   if (event.request.destination === 'manifest' || url.pathname.endsWith('.webmanifest')) {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request))
+      fetch(event.request).catch(async () => {
+        const cached = await caches.match(event.request).catch(() => undefined);
+        return cached || new Response(null, { status: 503 });
+      })
     );
     return;
   }
 
-  // Static Assets: Cache-first with network fallback
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
-      if (!response || response.status !== 200 || response.type === 'opaque') return response;
+  // Cache static files only. Browser-managed requests can handle their own failures.
+  if (!APP_SHELL.includes(url.pathname) && !['script', 'style', 'image', 'font', 'worker'].includes(event.request.destination)) return;
+
+  event.respondWith((async () => {
+    const cached = await caches.match(event.request).catch(() => undefined);
+    if (cached) return cached;
+
+    const response = await fetch(event.request).catch(() => new Response(null, { status: 503 }));
+    if (response.status === 200 && !response.redirected && response.type !== 'opaque') {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-      return response;
-    }))
-  );
+      event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {}));
+    }
+    return response;
+  })());
 });
 
 // ==============================================================================
