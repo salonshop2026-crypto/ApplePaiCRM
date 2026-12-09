@@ -188,52 +188,25 @@ export const PublicNotificationsProvider: React.FC<{ children: ReactNode }> = ({
           setNotifications(mapped);
         }
 
-        // 2. Fetch user reads
-        try {
-          let readQuery = supabase
-            .from('user_notification_reads')
-            .select('notification_id');
+        // Guest read and dismissal state is stored locally. The tracking tables require authentication.
+        if (!active || !currentUserId) return;
 
-          if (currentUserId) {
-            readQuery = readQuery.or(`user_id.eq.${currentUserId},device_id.eq.${clientDeviceId}`);
-          } else {
-            readQuery = readQuery.eq('device_id', clientDeviceId);
-          }
+        const [reads, dismissals] = await Promise.all([
+          supabase.from('user_notification_reads').select('notification_id').eq('user_id', currentUserId),
+          supabase.from('user_notification_dismissals').select('notification_id').eq('user_id', currentUserId),
+        ]);
+        if (!active) return;
 
-          const { data: readsData } = await readQuery;
-          if (active && readsData) {
-            setReadIds((prev) => {
-              const updated = new Set(prev);
-              readsData.forEach((r: { notification_id: string }) => updated.add(r.notification_id));
-              return updated;
-            });
-          }
-        } catch (e) {
-          console.warn('Note: user_notification_reads table not queryable, using local cache:', e);
+        if (reads.error) {
+          reportPersistenceError('public_notifications.reads', reads.error);
+        } else if (reads.data) {
+          setReadIds((prev) => new Set([...prev, ...reads.data.map((row) => row.notification_id)]));
         }
 
-        // 3. Fetch user dismissals
-        try {
-          let dismissQuery = supabase
-            .from('user_notification_dismissals')
-            .select('notification_id');
-
-          if (currentUserId) {
-            dismissQuery = dismissQuery.or(`user_id.eq.${currentUserId},device_id.eq.${clientDeviceId}`);
-          } else {
-            dismissQuery = dismissQuery.eq('device_id', clientDeviceId);
-          }
-
-          const { data: dismissData } = await dismissQuery;
-          if (active && dismissData) {
-            setDismissedIds((prev) => {
-              const updated = new Set(prev);
-              dismissData.forEach((d: { notification_id: string }) => updated.add(d.notification_id));
-              return updated;
-            });
-          }
-        } catch (e) {
-          console.warn('Note: user_notification_dismissals table not queryable, using local cache:', e);
+        if (dismissals.error) {
+          reportPersistenceError('public_notifications.dismissals', dismissals.error);
+        } else if (dismissals.data) {
+          setDismissedIds((prev) => new Set([...prev, ...dismissals.data.map((row) => row.notification_id)]));
         }
       } catch (err) {
         reportPersistenceError('public_notifications.load', err);
